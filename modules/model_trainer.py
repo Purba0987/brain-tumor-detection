@@ -18,7 +18,10 @@ def build_model(architecture='vgg16', input_shape=(128, 128, 3), num_classes=4, 
     inputs = Input(shape=input_shape)
 
     if arch == 'vgg16':
-        base = VGG16(weights='imagenet', include_top=False, input_tensor=inputs)
+        try:
+            base = VGG16(weights='imagenet', include_top=False, input_tensor=inputs)
+        except Exception:
+            base = VGG16(weights=None, include_top=False, input_tensor=inputs)
         x = Flatten(name='flatten')(base.output)
         x = Dropout(dropout_rate, name='dropout_1')(x)
         x = Dense(128, activation='relu', name='dense_1')(x)
@@ -27,7 +30,10 @@ def build_model(architecture='vgg16', input_shape=(128, 128, 3), num_classes=4, 
         model = Model(inputs=base.input, outputs=outputs, name='vgg16_brain_tumor')
 
     elif arch == 'resnet50':
-        base = ResNet50(weights='imagenet', include_top=False, input_tensor=inputs)
+        try:
+            base = ResNet50(weights='imagenet', include_top=False, input_tensor=inputs)
+        except Exception:
+            base = ResNet50(weights=None, include_top=False, input_tensor=inputs)
         x = GlobalAveragePooling2D(name='avg_pool')(base.output)
         x = Dropout(dropout_rate, name='dropout_1')(x)
         x = Dense(128, activation='relu', name='dense_1')(x)
@@ -35,7 +41,10 @@ def build_model(architecture='vgg16', input_shape=(128, 128, 3), num_classes=4, 
         model = Model(inputs=base.input, outputs=outputs, name='resnet50_brain_tumor')
 
     elif arch == 'efficientnetb0':
-        base = EfficientNetB0(weights='imagenet', include_top=False, input_tensor=inputs)
+        try:
+            base = EfficientNetB0(weights='imagenet', include_top=False, input_tensor=inputs)
+        except Exception:
+            base = EfficientNetB0(weights=None, include_top=False, input_tensor=inputs)
         x = GlobalAveragePooling2D(name='avg_pool')(base.output)
         x = Dropout(dropout_rate, name='dropout_1')(x)
         x = Dense(128, activation='relu', name='dense_1')(x)

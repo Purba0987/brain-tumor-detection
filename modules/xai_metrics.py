@@ -54,11 +54,12 @@ def calculate_localization_accuracy(heatmap, ground_truth_mask):
 
 def evaluate_xai_batch(heatmaps, ground_truth_masks, threshold_percentile=80):
     """
-    Computes average IoU, Dice Coefficient, and Localization Accuracy across a set of XAI heatmaps and ground truth masks.
+    Computes average IoU, Dice Coefficient, and Localization Accuracy across a set of XAI heatmaps and ground truth masks,
+    along with sample standard deviation (ddof=1) to quantify per-image spatial variability.
     """
-    ious = []
-    dices = []
-    loc_accs = []
+    iou_scores = []
+    dsc_scores = []
+    loc_scores = []
 
     for heatmap, gt_mask in zip(heatmaps, ground_truth_masks):
         pred_mask = binarize_heatmap(heatmap, threshold_percentile=threshold_percentile)
@@ -66,13 +67,34 @@ def evaluate_xai_batch(heatmaps, ground_truth_masks, threshold_percentile=80):
         dice = calculate_dice_coefficient(pred_mask, gt_mask)
         loc_acc = calculate_localization_accuracy(heatmap, gt_mask)
 
-        ious.append(iou)
-        dices.append(dice)
-        loc_accs.append(loc_acc)
+        iou_scores.append(iou)
+        dsc_scores.append(dice)
+        loc_scores.append(loc_acc)
+
+    iou_arr = np.array(iou_scores, dtype=np.float64)
+    dsc_arr = np.array(dsc_scores, dtype=np.float64)
+    loc_arr = np.array(loc_scores, dtype=np.float64)
+
+    mean_iou = float(np.mean(iou_arr)) if len(iou_arr) > 0 else 0.0
+    std_iou = float(np.std(iou_arr, ddof=1)) if len(iou_arr) > 1 else 0.0
+
+    mean_dsc = float(np.mean(dsc_arr)) if len(dsc_arr) > 0 else 0.0
+    std_dsc = float(np.std(dsc_arr, ddof=1)) if len(dsc_arr) > 1 else 0.0
+
+    loc_acc = float(np.mean(loc_arr)) if len(loc_arr) > 0 else 0.0
+    std_loc = float(np.std(loc_arr, ddof=1)) if len(loc_arr) > 1 else 0.0
 
     return {
-        'mean_iou': float(np.mean(ious)),
-        'mean_dice': float(np.mean(dices)),
-        'localization_accuracy': float(np.mean(loc_accs)),
+        'mean_iou': mean_iou,
+        'std_iou': std_iou,
+        'mean_dice': mean_dsc,
+        'std_dice': std_dsc,
+        'mean_dsc': mean_dsc,
+        'std_dsc': std_dsc,
+        'localization_accuracy': loc_acc,
+        'std_localization': std_loc,
+        'iou_scores': iou_scores,
+        'dsc_scores': dsc_scores,
+        'localization_scores': loc_scores,
         'threshold_percentile_used': threshold_percentile
     }

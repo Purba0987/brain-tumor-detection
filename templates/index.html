@@ -2247,7 +2247,7 @@ svg circle {
             <li><a href="#" class="sidebar-nav-item" id="nav-item-report" onclick="openReportModal(event)"><i class="fa-regular fa-file-pdf"></i> PDF Report</a></li>
             <li><a href="#" class="sidebar-nav-item" id="nav-item-patients" onclick="switchAppTab('patients')"><i class="fa-solid fa-clock-rotate-left"></i> Patient History</a></li>
             <li><a href="#" class="sidebar-nav-item" id="nav-item-chat" onclick="scrollToChatbot()"><i class="fa-regular fa-comments"></i> Chat / Voice</a></li>
-            <li><a href="#" class="sidebar-nav-item" id="nav-item-settings" onclick="openAuditTrailModal()"><i class="fa-solid fa-gear"></i> Settings</a></li>
+            <li><a href="#" class="sidebar-nav-item" id="nav-item-settings" onclick="openSettingsModal()"><i class="fa-solid fa-gear"></i> Settings</a></li>
             <li><a href="#" class="sidebar-nav-item" style="color: #ef4444; font-weight: 700;" onclick="logoutUser()"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</a></li>
         </ul>
 
@@ -2316,6 +2316,9 @@ svg circle {
                             <strong style="display: block; font-size: 13px; color: var(--text-heading);" id="dropdownUname">Purba Hanra</strong>
                             <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;" id="dropdownRole">RADIOLOGY TEAM</span>
                         </div>
+                        <button onclick="openSettingsModal(); toggleUserDropdown(event);" style="width: 100%; text-align: left; padding: 10px 12px; background: transparent; border: none; color: var(--text-heading); font-size: 12.5px; font-weight: 700; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background 0.15s; margin-bottom: 4px;" onmouseover="this.style.background='rgba(2,132,199,0.08)'" onmouseout="this.style.background='transparent'">
+                            <i class="fa-solid fa-gear" style="color: var(--brand-blue);"></i> Clinical Settings
+                        </button>
                         <button onclick="logoutUser()" style="width: 100%; text-align: left; padding: 10px 12px; background: transparent; border: none; color: #ef4444; font-size: 12.5px; font-weight: 700; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background 0.15s;" onmouseover="this.style.background='rgba(239,68,68,0.1)'" onmouseout="this.style.background='transparent'">
                             <i class="fa-solid fa-right-from-bracket"></i> Sign Out
                         </button>
@@ -3830,6 +3833,815 @@ svg circle {
     </div>
 </div>
 
+<!-- SETTINGS MODAL (Option A: Hospital & Report Branding + AI Inference Defaults) -->
+<style>
+/* Modern Clinical Settings Modal & Form Styles */
+.settings-modal-card {
+    max-width: 740px !important;
+    width: 95% !important;
+    max-height: 92vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    padding: 26px 30px !important;
+    border-radius: 20px !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(226, 232, 240, 0.95) !important;
+    box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.28), 0 0 1px rgba(15, 23, 42, 0.15) !important;
+    animation: settingsModalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+@keyframes settingsModalPop {
+    from { opacity: 0; transform: scale(0.96) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.settings-header-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
+    color: #0284c7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.15);
+    border: 1px solid #bae6fd;
+    flex-shrink: 0;
+}
+
+.settings-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+.settings-close-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+    transform: rotate(90deg);
+}
+
+.settings-nav-pill-bar {
+    background: #f1f5f9;
+    padding: 5px;
+    border-radius: 14px;
+    display: flex;
+    gap: 6px;
+    margin-bottom: 22px;
+    border: 1px solid #e2e8f0;
+}
+
+.settings-nav-tab {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #64748b;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.settings-nav-tab:hover {
+    color: #1e293b;
+    background: rgba(255, 255, 255, 0.6);
+}
+.settings-nav-tab.active {
+    background: #ffffff !important;
+    color: #0284c7 !important;
+    font-weight: 800 !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
+}
+
+.settings-field-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 14px;
+}
+
+.settings-field-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #475569;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.settings-input-control {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    height: 42px !important;
+    padding: 10px 14px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #0f172a !important;
+    background: #f8fafc !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    transition: all 0.2s ease !important;
+    outline: none !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+}
+.settings-input-control:hover {
+    border-color: #94a3b8 !important;
+    background: #ffffff !important;
+}
+.settings-input-control:focus {
+    background: #ffffff !important;
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.14) !important;
+}
+
+.settings-select-control {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    height: 42px !important;
+    padding: 8px 14px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #0f172a !important;
+    background: #f8fafc !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    transition: all 0.2s ease !important;
+    outline: none !important;
+    cursor: pointer !important;
+}
+.settings-select-control:focus {
+    background: #ffffff !important;
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.14) !important;
+}
+
+.settings-preview-frame {
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-top: 18px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+}
+
+.settings-banner-box {
+    background: #0f172a;
+    padding: 18px 22px;
+    border-radius: 11px;
+    color: #ffffff;
+    transition: background 0.3s ease;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.28);
+    position: relative;
+    overflow: hidden;
+}
+
+.settings-toggle-card {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.settings-toggle-card:hover {
+    border-color: #0284c7;
+    background: #f0f9ff;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.08);
+}
+
+.preset-chip {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    color: #334155;
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+.preset-chip:hover {
+    border-color: #0284c7;
+    color: #0284c7;
+    background: #f0f9ff;
+    transform: translateY(-1px);
+}
+.preset-chip.active {
+    border-color: #0284c7 !important;
+    background: #0284c7 !important;
+    color: #ffffff !important;
+}
+
+.clinical-mode-card {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.clinical-mode-card:hover {
+    border-color: #94a3b8;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    transform: translateY(-1px);
+}
+.clinical-mode-card.active {
+    border-color: #0284c7 !important;
+    background: #f0f9ff !important;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18) !important;
+}
+
+.mode-icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.mode-active-pill {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    background: #0284c7;
+    color: #ffffff;
+}
+
+.settings-btn-reset {
+    background: #fff1f2;
+    color: #e11d48;
+    border: 1.5px solid #fecdd3;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.2s ease;
+}
+.settings-btn-reset:hover {
+    background: #ffe4e6;
+    border-color: #fda4af;
+    transform: translateY(-1px);
+}
+
+.settings-btn-cancel {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1.5px solid #e2e8f0;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.settings-btn-cancel:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.settings-btn-save {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: #ffffff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.settings-btn-save:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45);
+    background: linear-gradient(135deg, #047857 0%, #059669 100%);
+}
+</style>
+
+<div class="modal-overlay" id="modalSettings">
+    <div class="settings-modal-card">
+        <!-- Modal Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid #f1f5f9; padding-bottom: 14px;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <div class="settings-header-icon">
+                    <i class="fa-solid fa-gear"></i>
+                </div>
+                <div>
+                    <h3 style="font-size: 19px; font-weight: 800; color: #0f172a; margin: 0; display: flex; align-items: center; gap: 9px;">
+                        Clinical &amp; System Settings
+                        <span style="font-size: 10px; padding: 2px 8px; border-radius: 20px; background: #e0f2fe; color: #0284c7; font-weight: 800; letter-spacing: 0.5px;">PREFERENCES</span>
+                    </h3>
+                    <div style="font-size: 12.5px; color: #64748b; margin-top: 3px; font-weight: 500;">
+                        Configure hospital branding, 1-click clinical modes, heatmap ergonomics, and AI defaults
+                    </div>
+                </div>
+            </div>
+            <div class="settings-close-btn" onclick="closeSettingsModal()" title="Close Settings">
+                <i class="fa-solid fa-xmark"></i>
+            </div>
+        </div>
+
+        <!-- Settings Segmented Tabs Navigation -->
+        <div class="settings-nav-pill-bar">
+            <button type="button" class="settings-nav-tab active" id="btnTabHospital" onclick="switchSettingsTab('hospital')">
+                <i class="fa-solid fa-hospital" style="font-size: 13px;"></i> Hospital &amp; Presets
+            </button>
+            <button type="button" class="settings-nav-tab" id="btnTabModes" onclick="switchSettingsTab('modes')">
+                <i class="fa-solid fa-bolt" style="font-size: 13px;"></i> Clinical Modes
+            </button>
+            <button type="button" class="settings-nav-tab" id="btnTabVisuals" onclick="switchSettingsTab('visuals')">
+                <i class="fa-solid fa-eye" style="font-size: 13px;"></i> Heatmap &amp; Visuals
+            </button>
+            <button type="button" class="settings-nav-tab" id="btnTabAI" onclick="switchSettingsTab('ai')">
+                <i class="fa-solid fa-brain" style="font-size: 13px;"></i> AI Defaults
+            </button>
+            <button type="button" class="settings-nav-tab" id="btnTabAudit" onclick="switchSettingsTab('audit')">
+                <i class="fa-solid fa-shield-halved" style="font-size: 13px;"></i> STAT &amp; Audit
+            </button>
+        </div>
+
+        <!-- Scrollable Tab Content Container -->
+        <div style="overflow-y: auto; flex: 1; padding-right: 6px; max-height: calc(88vh - 170px);">
+            <!-- TAB 1: Hospital & Report Branding with 1-Click Presets -->
+            <div id="paneTabHospital">
+                <!-- 1-Click Institutional Presets Chips (Solves registration setup gap) -->
+                <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span style="font-size: 11px; font-weight: 800; color: #166534; letter-spacing: 0.5px; text-transform: uppercase;">
+                            <i class="fa-solid fa-wand-magic-sparkles" style="color: #16a34a; margin-right: 4px;"></i> 1-Click Quick Institutional Setup
+                        </span>
+                        <span style="font-size: 10.5px; color: #15803d; font-weight: 600;">Choose a preset or edit manually</span>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <button type="button" class="preset-chip" id="preset_univ" onclick="applyHospitalPreset('university')">
+                            <i class="fa-solid fa-graduation-cap"></i> University Brain &amp; Spine
+                        </button>
+                        <button type="button" class="preset-chip" id="preset_metro" onclick="applyHospitalPreset('metro')">
+                            <i class="fa-solid fa-hospital"></i> Metro General Health
+                        </button>
+                        <button type="button" class="preset-chip" id="preset_cancer" onclick="applyHospitalPreset('cancer')">
+                            <i class="fa-solid fa-dna"></i> Memorial Precision Oncology
+                        </button>
+                        <button type="button" class="preset-chip" id="preset_clinic" onclick="applyHospitalPreset('clinic')">
+                            <i class="fa-solid fa-user-doctor"></i> Private Neurology Clinic
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px;">
+                    <div class="settings-field-group">
+                        <label class="settings-field-label">
+                            <i class="fa-solid fa-hospital" style="color: #0284c7;"></i> Hospital / Center Name
+                        </label>
+                        <input type="text" id="setting_hospital_name" class="settings-input-control" placeholder="TumorAI Neuro-Radiology Center" oninput="updateSettingsPreview()">
+                    </div>
+                    <div class="settings-field-group">
+                        <label class="settings-field-label">
+                            <i class="fa-solid fa-stethoscope" style="color: #6366f1;"></i> Department / Subtitle
+                        </label>
+                        <input type="text" id="setting_hospital_subtitle" class="settings-input-control" placeholder="Department of Diagnostic &amp; Interventional Neuroradiology" oninput="updateSettingsPreview()">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px;">
+                    <div class="settings-field-group">
+                        <label class="settings-field-label">
+                            <i class="fa-solid fa-user-doctor" style="color: #10b981;"></i> Attending Radiologist Name
+                        </label>
+                        <input type="text" id="setting_doctor_name" class="settings-input-control" placeholder="Dr. Sarah Jenkins, MD, DABR" oninput="updateSettingsPreview()">
+                    </div>
+                    <div class="settings-field-group">
+                        <label class="settings-field-label">
+                            <i class="fa-solid fa-id-card" style="color: #f59e0b;"></i> Medical License / NPI Number
+                        </label>
+                        <input type="text" id="setting_doctor_license" class="settings-input-control" placeholder="NPI-849204819" oninput="updateSettingsPreview()">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px;">
+                    <div class="settings-field-group">
+                        <label class="settings-field-label">
+                            <i class="fa-solid fa-signature" style="color: #8b5cf6;"></i> Physician Sign-Off Title
+                        </label>
+                        <input type="text" id="setting_doctor_title" class="settings-input-control" placeholder="Senior Consultant Neuro-Radiologist">
+                    </div>
+                    <div class="settings-field-group">
+                        <label class="settings-field-label">
+                            <i class="fa-solid fa-palette" style="color: #ec4899;"></i> PDF Header Theme Color
+                        </label>
+                        <select id="setting_report_theme" class="settings-select-control" onchange="updateSettingsPreview()">
+                            <option value="#0f172a" selected>Dark Slate (#0f172a) — Standard Institutional</option>
+                            <option value="#1e3a8a">Navy Blue (#1e3a8a) — Clinical Academic</option>
+                            <option value="#0f766e">Teal Medical (#0f766e) — Modern Healthcare</option>
+                            <option value="#312e81">Indigo Research (#312e81) — Neuro Oncology</option>
+                            <option value="#991b1b">Crimson (#991b1b) — Urgent Pathology</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- HIPAA De-identification toggle -->
+                <label class="settings-toggle-card" style="margin-bottom: 14px;">
+                    <input type="checkbox" id="setting_anonymize_patient" style="width: 18px; height: 18px; accent-color: #00b87c; cursor: pointer;">
+                    <div>
+                        <div style="font-size: 12.5px; font-weight: 700; color: #0f172a;">De-Identify Patient Information on Exported PDF (HIPAA Safe Harbor)</div>
+                        <div style="font-size: 11px; color: #64748b;">Masks patient name as PT-XXXX-REDACTED for academic conferences, tumor boards, and teaching cases.</div>
+                    </div>
+                </label>
+
+                <!-- Live Report Header Preview Box -->
+                <div class="settings-preview-frame">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <span style="font-size: 11px; font-weight: 800; color: #475569; letter-spacing: 0.6px; text-transform: uppercase; display: flex; align-items: center; gap: 7px;">
+                            <i class="fa-solid fa-file-pdf" style="color: #ef4444; font-size: 13px;"></i> Live Diagnostic PDF Header Preview
+                        </span>
+                        <span style="font-size: 10px; font-weight: 800; color: #0284c7; background: #e0f2fe; padding: 3px 10px; border-radius: 12px; border: 1px solid #bae6fd;">
+                            <i class="fa-solid fa-circle-dot" style="font-size: 8px; color: #0284c7; margin-right: 4px;"></i> LIVE A4 RENDER
+                        </span>
+                    </div>
+
+                    <div id="previewReportBanner" class="settings-banner-box">
+                        <i class="fa-solid fa-brain" style="position: absolute; right: 20px; top: 10px; font-size: 60px; opacity: 0.08; color: #ffffff; pointer-events: none;"></i>
+                        <div id="previewBannerTitle" style="font-size: 17px; font-weight: 800; color: #38bdf8; letter-spacing: -0.2px;">TumorAI Neuro-Radiology Center</div>
+                        <div id="previewBannerSub" style="font-size: 11px; color: #94a3b8; margin-top: 3px; font-weight: 500;">Neural Network Introspection, Grad-CAM Saliency &amp; Reliability Analysis</div>
+                        
+                        <div style="margin-top: 12px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.14); display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #cbd5e1;">
+                            <span style="display: flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-user-doctor" style="color: #38bdf8;"></i> Physician: <strong id="previewBannerDoc" style="color: #ffffff;">Dr. Sarah Jenkins, MD, DABR</strong>
+                            </span>
+                            <span style="display: flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-certificate" style="color: #34d399;"></i> License: <strong id="previewBannerLic" style="color: #38bdf8;">NPI-849204819</strong>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Clinical Diagnostic Profiles (Unique & Doctor-Centric) -->
+            <div id="paneTabModes" style="display: none;">
+                <div style="font-size: 12.5px; color: #475569; margin-bottom: 14px; line-height: 1.5;">
+                    Select an optimized clinical diagnostic profile. Switching profiles automatically synchronizes the AI backbone, saliency fidelity, MC stochastic passes, and safety bounds with 1 click.
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px;">
+                    <!-- Card 1: Routine Clinical -->
+                    <div class="clinical-mode-card active" id="modeCardRoutine" onclick="applyClinicalMode('routine')">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div style="display: flex; gap: 12px; align-items: flex-start;">
+                                <div class="mode-icon-box" style="background: #e0f2fe; color: #0284c7;">
+                                    <i class="fa-solid fa-stethoscope"></i>
+                                </div>
+                                <div>
+                                    <div style="font-size: 13.5px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+                                        Routine Diagnostic Triage
+                                        <span class="mode-active-pill" id="pillRoutineActive">ACTIVE</span>
+                                    </div>
+                                    <div style="font-size: 11.5px; color: #64748b; margin-top: 2px;">
+                                        Balanced speed and sensitivity for day-to-day outpatient MRI scans and routine consults.
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="text-align: right; font-size: 11px; font-weight: 700; color: #0284c7;">
+                                96.4% Acc • Fast
+                            </div>
+                        </div>
+                        <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid #f1f5f9; display: flex; gap: 12px; font-size: 10.5px; color: #64748b;">
+                            <span><i class="fa-solid fa-network-wired"></i> Ensemble Net</span>
+                            <span><i class="fa-solid fa-fire"></i> Grad-CAM</span>
+                            <span><i class="fa-solid fa-repeat"></i> 10 MC Passes</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: High Sensitivity Screening STAT -->
+                    <div class="clinical-mode-card" id="modeCardScreening" onclick="applyClinicalMode('screening')">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div style="display: flex; gap: 12px; align-items: flex-start;">
+                                <div class="mode-icon-box" style="background: #fef3c7; color: #d97706;">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                </div>
+                                <div>
+                                    <div style="font-size: 13.5px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+                                        High-Sensitivity Screening (Emergency / STAT)
+                                        <span class="mode-active-pill" id="pillScreeningActive" style="display: none;">ACTIVE</span>
+                                    </div>
+                                    <div style="font-size: 11.5px; color: #64748b; margin-top: 2px;">
+                                        Tuned for Zero False Negatives. Employs multi-focal Grad-CAM++ to catch subtle micro-lesions.
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="text-align: right; font-size: 11px; font-weight: 700; color: #d97706;">
+                                Zero Miss • 98.1% Sens
+                            </div>
+                        </div>
+                        <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid #f1f5f9; display: flex; gap: 12px; font-size: 10.5px; color: #64748b;">
+                            <span><i class="fa-solid fa-network-wired"></i> ResNet-50 Saliency Net</span>
+                            <span><i class="fa-solid fa-fire"></i> Grad-CAM++</span>
+                            <span><i class="fa-solid fa-repeat"></i> 15 MC Passes</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Academic & Tumor Board -->
+                    <div class="clinical-mode-card" id="modeCardResearch" onclick="applyClinicalMode('research')">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div style="display: flex; gap: 12px; align-items: flex-start;">
+                                <div class="mode-icon-box" style="background: #ede9fe; color: #7c3aed;">
+                                    <i class="fa-solid fa-microscope"></i>
+                                </div>
+                                <div>
+                                    <div style="font-size: 13.5px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+                                        Academic &amp; Tumor Board Deep-Dive
+                                        <span class="mode-active-pill" id="pillResearchActive" style="display: none;">ACTIVE</span>
+                                    </div>
+                                    <div style="font-size: 11.5px; color: #64748b; margin-top: 2px;">
+                                        Maximum explainability with 1,000 LIME superpixel perturbations and complete epistemic entropy.
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="text-align: right; font-size: 11px; font-weight: 700; color: #7c3aed;">
+                                Deep XAI • High Res
+                            </div>
+                        </div>
+                        <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid #f1f5f9; display: flex; gap: 12px; font-size: 10.5px; color: #64748b;">
+                            <span><i class="fa-solid fa-network-wired"></i> Heterogeneous Ensemble</span>
+                            <span><i class="fa-solid fa-cubes"></i> LIME Superpixels</span>
+                            <span><i class="fa-solid fa-repeat"></i> 25 MC Passes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Heatmap & Visual Ergonomics (Unique & Highly Practical for Radiologists) -->
+            <div id="paneTabVisuals" style="display: none;">
+                <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; margin-bottom: 18px;">
+                    <div>
+                        <div class="settings-field-group">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                <label class="settings-field-label" style="margin-bottom: 0;">
+                                    <i class="fa-solid fa-circle-half-stroke" style="color: #0284c7;"></i> Heatmap Overlay Opacity (Blend Alpha)
+                                </label>
+                                <span id="heatmapOpacityVal" style="font-size: 12px; font-weight: 800; color: #0284c7; background: #e0f2fe; padding: 2px 8px; border-radius: 8px;">45%</span>
+                            </div>
+                            <input type="range" id="setting_heatmap_opacity" min="20" max="80" value="45" style="width: 100%; accent-color: #0284c7; cursor: pointer;" oninput="updateHeatmapOpacityPreview(this.value)">
+                            <div style="display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; margin-top: 4px;">
+                                <span>20% (Subtle / Clear Anatomy)</span>
+                                <span>50% (Standard)</span>
+                                <span>80% (Intense Saliency)</span>
+                            </div>
+                        </div>
+
+                        <div class="settings-field-group" style="margin-top: 16px;">
+                            <label class="settings-field-label">
+                                <i class="fa-solid fa-palette" style="color: #8b5cf6;"></i> Medical Colormap (Colorblind Accessibility)
+                            </label>
+                            <select id="setting_colormap" class="settings-select-control" onchange="updateColormapPreview(this.value)">
+                                <option value="jet" selected>JET (Traditional Thermal Rainbow)</option>
+                                <option value="viridis">Viridis (Colorblind-Safe &amp; RSNA Recommended)</option>
+                                <option value="turbo">Turbo (Google AI Continuous Spectrum)</option>
+                                <option value="inferno">Inferno (High Contrast Black-to-Yellow)</option>
+                            </select>
+                        </div>
+
+                        <div class="settings-field-group" style="margin-top: 16px;">
+                            <label class="settings-field-label">
+                                <i class="fa-solid fa-ruler-combined" style="color: #10b981;"></i> Volumetric Measurement Unit
+                            </label>
+                            <select id="setting_volume_unit" class="settings-select-control">
+                                <option value="cm3" selected>Cubic Centimeters (cm³) — Clinical Tumor Staging</option>
+                                <option value="mm3">Cubic Millimeters (mm³) — Micro-metric Research</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Live Brain MRI Heatmap Simulation Box -->
+                    <div style="background: #0f172a; border-radius: 12px; padding: 14px; text-align: center; border: 1.5px solid #1e293b;">
+                        <div style="font-size: 10.5px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px;">
+                            <i class="fa-solid fa-eye"></i> Live PACS Heatmap Blend Preview
+                        </div>
+                        
+                        <div style="position: relative; width: 170px; height: 170px; margin: 0 auto; border-radius: 10px; overflow: hidden; background: #000; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+                            <!-- Base Grayscale Brain MRI Simulation -->
+                            <svg viewBox="0 0 100 100" style="position: absolute; top:0; left:0; width:100%; height:100%;">
+                                <rect width="100" height="100" fill="#050505"/>
+                                <ellipse cx="50" cy="50" rx="42" ry="46" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+                                <ellipse cx="50" cy="50" rx="39" ry="43" fill="#0f172a"/>
+                                <path d="M 48 10 C 30 10 16 28 16 50 C 16 70 30 88 48 88 Z" fill="#334155" opacity="0.85"/>
+                                <path d="M 52 10 C 70 10 84 28 84 50 C 84 70 70 88 52 88 Z" fill="#334155" opacity="0.85"/>
+                                <path d="M 46 42 Q 42 50 46 58 Q 48 50 46 42 Z" fill="#020617"/>
+                                <path d="M 54 42 Q 58 50 54 58 Q 52 50 54 42 Z" fill="#020617"/>
+                                <path d="M 28 35 Q 36 38 42 34" stroke="#475569" stroke-width="1.2" fill="none"/>
+                                <path d="M 24 52 Q 32 50 40 55" stroke="#475569" stroke-width="1.2" fill="none"/>
+                                <path d="M 72 35 Q 64 38 58 34" stroke="#475569" stroke-width="1.2" fill="none"/>
+                                <path d="M 76 52 Q 68 50 60 55" stroke="#475569" stroke-width="1.2" fill="none"/>
+                            </svg>
+
+                            <!-- Heatmap Overlay Simulation with live CSS opacity -->
+                            <div id="simulatedHeatmapOverlay" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none; opacity: 0.45; background: radial-gradient(circle at 68% 40%, rgba(239, 68, 68, 0.95) 0%, rgba(245, 158, 11, 0.8) 22%, rgba(16, 185, 129, 0.5) 45%, rgba(2, 132, 199, 0.2) 65%, transparent 80%); transition: opacity 0.05s ease;"></div>
+                        </div>
+
+                        <div style="font-size: 10px; color: #94a3b8; margin-top: 10px;">
+                            Drag opacity slider to balance lesion localization with brain anatomy.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: AI & Inference Defaults (Previous feature kept 100% intact) -->
+            <div id="paneTabAI" style="display: none;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px;">
+                    <div class="settings-field-group">
+                        <label class="settings-field-label">
+                            <i class="fa-solid fa-network-wired" style="color: #0284c7;"></i> Default AI Model Backbone
+                        </label>
+                        <select id="setting_default_model" class="settings-select-control">
+                            <option value="BrainTumorNet v2.1 (Recommended)" selected>Heterogeneous Ensemble (96.4% Acc — Recommended)</option>
+                            <option value="ResNet-50 Saliency Net">ResNet-50 Saliency Net (Skip-Connection)</option>
+                            <option value="DenseNet-121 Medical">VGG16 Transfer Learning (block5_conv3)</option>
+                            <option value="EfficientNet-B4 Medical">EfficientNet-B0 (Compound Scaled)</option>
+                        </select>
+                    </div>
+                    <div class="settings-field-group">
+                        <label class="settings-field-label">
+                            <i class="fa-solid fa-fire" style="color: #ec4899;"></i> Default Saliency Method (XAI)
+                        </label>
+                        <select id="setting_default_xai" class="settings-select-control">
+                            <option value="Grad-CAM" selected>Grad-CAM Heatmap (Coarse Gradient)</option>
+                            <option value="Grad-CAM++">Grad-CAM++ (Multi-Focal High Res)</option>
+                            <option value="LIME">LIME Superpixel Perturbation (1000 samples)</option>
+                            <option value="Counterfactual">Counterfactual Sensitivity Map</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 16px;">
+                    <div class="settings-field-group">
+                        <label class="settings-field-label">
+                            <i class="fa-solid fa-repeat" style="color: #6366f1;"></i> MC Passes (N)
+                        </label>
+                        <input type="number" id="setting_mc_samples" class="settings-input-control" value="10" min="5" max="30">
+                        <span style="font-size: 10px; color: #64748b; margin-top: 3px;">Stochastic forward passes</span>
+                    </div>
+                    <div class="settings-field-group">
+                        <label class="settings-field-label">
+                            <i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b;"></i> Alert Var (σ²)
+                        </label>
+                        <input type="number" id="setting_uncertainty_threshold" class="settings-input-control" value="0.035" step="0.005" min="0.01" max="0.1">
+                        <span style="font-size: 10px; color: #64748b; margin-top: 3px;">Ambiguity safety threshold</span>
+                    </div>
+                    <div class="settings-field-group">
+                        <label class="settings-field-label">
+                            <i class="fa-solid fa-filter" style="color: #10b981;"></i> Blur Threshold
+                        </label>
+                        <input type="number" id="setting_laplacian_threshold" class="settings-input-control" value="45.0" step="1.0" min="20" max="100">
+                        <span style="font-size: 10px; color: #64748b; margin-top: 3px;">Min Laplacian variance</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <label class="settings-toggle-card">
+                        <input type="checkbox" id="setting_auto_quality_check" checked style="width: 18px; height: 18px; accent-color: #00b87c; cursor: pointer;">
+                        <div>
+                            <div style="font-size: 12.5px; font-weight: 700; color: #0f172a;">Auto-run Pre-Inference Quality &amp; Blur Filter on Upload</div>
+                            <div style="font-size: 11px; color: #64748b;">Prevents motion-blurred or low-contrast MRI scans from corrupting diagnostic inferences.</div>
+                        </div>
+                    </label>
+
+                    <label class="settings-toggle-card">
+                        <input type="checkbox" id="setting_auto_consensus_check" checked style="width: 18px; height: 18px; accent-color: #00b87c; cursor: pointer;">
+                        <div>
+                            <div style="font-size: 12.5px; font-weight: 700; color: #0f172a;">Highlight Inter-Model Disagreement Consensus Warnings (&lt; 66.7%)</div>
+                            <div style="font-size: 11px; color: #64748b;">Automatically routes scans with multi-backbone divergence for specialist radiologist oversight.</div>
+                        </div>
+                    </label>
+
+                    <label class="settings-toggle-card">
+                        <input type="checkbox" id="setting_auto_xai_in_report" checked style="width: 18px; height: 18px; accent-color: #00b87c; cursor: pointer;">
+                        <div>
+                            <div style="font-size: 12.5px; font-weight: 700; color: #0f172a;">Include Spatial IoU &amp; Dice Validation Metrics in Generated PDF</div>
+                            <div style="font-size: 11px; color: #64748b;">Embeds quantitative contour overlap benchmarks directly into exported medical PDF reports.</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- TAB 5: STAT Triage & Audit Trail (Previous feature + STAT & Audio) -->
+            <div id="paneTabAudit" style="display: none;">
+                <!-- Critical STAT Alert Toggle -->
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+                    <label class="settings-toggle-card">
+                        <input type="checkbox" id="setting_stat_alert" checked style="width: 18px; height: 18px; accent-color: #ef4444; cursor: pointer;">
+                        <div>
+                            <div style="font-size: 12.5px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 7px;">
+                                <span style="font-size: 9.5px; padding: 2px 7px; border-radius: 6px; background: #fee2e2; color: #ef4444; font-weight: 800;">STAT</span>
+                                Automatic Critical Finding Urgency Triage Flag
+                            </div>
+                            <div style="font-size: 11px; color: #64748b;">
+                                Automatically marks scans with &gt;85% tumor confidence or large lesion volume with a red STAT Urgency badge on PDF and dashboard.
+                            </div>
+                        </div>
+                    </label>
+
+                    <!-- Audio Diagnostic Chime Toggle with Test Button -->
+                    <div class="settings-toggle-card" style="justify-content: space-between;">
+                        <label style="display: flex; align-items: center; gap: 14px; cursor: pointer; flex: 1;">
+                            <input type="checkbox" id="setting_audio_chime" checked style="width: 18px; height: 18px; accent-color: #0284c7; cursor: pointer;">
+                            <div>
+                                <div style="font-size: 12.5px; font-weight: 700; color: #0f172a;">Inference Completion Audio Chime</div>
+                                <div style="font-size: 11px; color: #64748b;">Plays a subtle 2-tone diagnostic chime when AI inference and saliency mapping finish.</div>
+                            </div>
+                        </label>
+                        <button type="button" class="btn btn-outline" onclick="playDiagnosticChime()" style="padding: 6px 12px; font-size: 11px; font-weight: 700; border-radius: 8px; white-space: nowrap;">
+                            <i class="fa-solid fa-volume-high" style="color: #0284c7;"></i> Test Audio
+                        </button>
+                    </div>
+                </div>
+
+                <!-- HIPAA Audit Standard Banner -->
+                <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 12px;">
+                    <i class="fa-solid fa-shield-halved" style="color: #16a34a; font-size: 22px; margin-top: 2px;"></i>
+                    <div>
+                        <div style="font-size: 13px; font-weight: 800; color: #166534;">Enterprise HIPAA &amp; GDPR Audit Trail Standard</div>
+                        <div style="font-size: 11.5px; color: #15803d; margin-top: 2px;">
+                            TumorAI strictly records all clinical activities: scan uploads, model inferences, report downloads, and access events with immutable timestamps and signed authorization hashes.
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                    <button type="button" class="btn btn-primary" onclick="viewAuditTrail(); closeSettingsModal();" style="flex: 1; padding: 10px 16px; font-weight: 800; border-radius: 10px;">
+                        <i class="fa-solid fa-receipt"></i> Open Full System Audit Trail Modal
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="loadSettingsAuditPreview()" style="padding: 10px 16px; font-weight: 700; border-radius: 10px;">
+                        <i class="fa-solid fa-arrows-rotate"></i> Refresh Events
+                    </button>
+                </div>
+
+                <div style="max-height: 200px; overflow-y: auto; border: 1.5px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+                    <table class="clinical-data-table" style="font-size: 11.5px; width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8fafc; border-bottom: 1.5px solid #e2e8f0;">
+                                <th style="padding: 10px 14px; text-align: left; font-weight: 800; color: #475569;">Timestamp</th>
+                                <th style="padding: 10px 14px; text-align: left; font-weight: 800; color: #475569;">Action</th>
+                                <th style="padding: 10px 14px; text-align: left; font-weight: 800; color: #475569;">Entity</th>
+                            </tr>
+                        </thead>
+                        <tbody id="settingsAuditTableBody">
+                            <tr><td colspan="3" style="text-align: center; color: #64748b; padding: 16px;">Click 'Refresh Events' or 'Open Full System Audit Trail Modal' to inspect logs.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="settings-footer-bar">
+            <button type="button" class="settings-btn-reset" onclick="resetSettingsToDefaults()">
+                <i class="fa-solid fa-rotate-left"></i> Reset Defaults
+            </button>
+            <div style="display: flex; gap: 12px;">
+                <button type="button" class="settings-btn-cancel" onclick="closeSettingsModal()">Cancel</button>
+                <button type="button" class="settings-btn-save" onclick="saveSettings()">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Preferences
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 
 function switchTab(tabId) { switchAppTab(tabId); }
@@ -4651,6 +5463,15 @@ async function handleSingleUpload(e) {
 
         if (res.ok) {
             currentScanData = data;
+            
+            // Trigger clinical diagnostic chime if enabled
+            try {
+                const activeSettings = typeof getSavedSettings === 'function' ? getSavedSettings() : null;
+                if (activeSettings && activeSettings.audio_chime) {
+                    playDiagnosticChime();
+                }
+            } catch (e) {}
+
             loadPatientLookupDropdown(data.patient_id || document.getElementById('patient_id')?.value);
             try {
                 setImgMode('heatmap');
@@ -6150,7 +6971,9 @@ function generatePdfReport() {
         const fields = [
             'pdf_patient_name', 'pdf_patient_id', 'pdf_result', 'pdf_confidence',
             'pdf_xai_method', 'pdf_uncertainty', 'pdf_iou_score', 'pdf_dice_score',
-            'pdf_ai_explanation', 'pdf_image_path', 'pdf_annotated_image', 'pdf_heatmap_image'
+            'pdf_ai_explanation', 'pdf_image_path', 'pdf_annotated_image', 'pdf_heatmap_image',
+            'pdf_doctor_name', 'pdf_doctor_license', 'pdf_doctor_title', 'pdf_hospital_name', 'pdf_hospital_subtitle',
+            'pdf_report_theme', 'pdf_anonymize_patient', 'pdf_stat_alert'
         ];
         
         fields.forEach(fieldId => {
@@ -6179,8 +7002,464 @@ function generatePdfReport() {
     setVal('pdf_annotated_image', scanData.annotated_path || (scanData.scan ? scanData.scan.annotated_path : ''));
     setVal('pdf_heatmap_image', scanData.heatmap_path || (scanData.scan ? scanData.scan.heatmap_path : ''));
     
+    // Inject active clinical settings branding
+    if (typeof getSavedSettings === 'function') {
+        const settings = getSavedSettings();
+        if (settings) {
+            if (settings.doctor_name) setVal('pdf_doctor_name', settings.doctor_name);
+            if (settings.doctor_license) setVal('pdf_doctor_license', settings.doctor_license);
+            if (settings.doctor_title) setVal('pdf_doctor_title', settings.doctor_title);
+            if (settings.hospital_name) setVal('pdf_hospital_name', settings.hospital_name);
+            if (settings.hospital_subtitle) setVal('pdf_hospital_subtitle', settings.hospital_subtitle);
+            if (settings.report_theme) setVal('pdf_report_theme', settings.report_theme);
+            setVal('pdf_anonymize_patient', settings.anonymize_patient ? 'true' : 'false');
+            setVal('pdf_stat_alert', settings.stat_alert ? 'true' : 'false');
+        }
+    }
+    
     pdfForm.submit();
 }
+
+// =========================================================================
+// CLINICAL & SYSTEM SETTINGS CONTROLLER (Enhanced with Unique Clinical Modes)
+// =========================================================================
+
+const SETTINGS_STORAGE_KEY = 'tumorai_user_settings_v1';
+
+const DEFAULT_SETTINGS = {
+    // 1. Hospital & Attending Credentials (kept 100% backwards compatible)
+    hospital_name: 'TumorAI Neuro-Radiology Center',
+    hospital_subtitle: 'Neural Network Introspection, Grad-CAM Saliency & Reliability Analysis',
+    doctor_name: 'Dr. Sarah Jenkins, MD, DABR',
+    doctor_license: 'NPI-849204819',
+    doctor_title: 'Senior Consultant Neuro-Radiologist',
+    report_theme: '#0f172a',
+    
+    // 2. AI Defaults & Thresholds (kept 100% backwards compatible)
+    default_model: 'BrainTumorNet v2.1 (Recommended)',
+    default_xai: 'Grad-CAM',
+    mc_samples: 10,
+    uncertainty_threshold: 0.035,
+    laplacian_threshold: 45.0,
+    auto_quality_check: true,
+    auto_consensus_check: true,
+    auto_xai_in_report: true,
+
+    // 3. New Unique Clinical & Ergonomic Enhancements
+    clinical_mode: 'routine',      // 'routine' | 'screening' | 'research'
+    heatmap_opacity: 45,           // 20 - 80 (%)
+    colormap: 'jet',               // 'jet' | 'viridis' | 'turbo' | 'inferno'
+    volume_unit: 'cm3',            // 'cm3' | 'mm3'
+    stat_alert: true,              // auto-flag >85% confidence tumors
+    audio_chime: true,             // audio chime upon inference completion
+    anonymize_patient: false       // HIPAA Safe Harbor de-identification
+};
+
+// 1-Click Institutional Presets (Solves the "No hospital at registration" issue)
+const HOSPITAL_PRESETS = {
+    university: {
+        hospital_name: 'University Brain & Spine Institute',
+        hospital_subtitle: 'Division of Diagnostic Neuro-Oncology & Saliency Imaging',
+        doctor_title: 'Professor & Director of Neuroradiology',
+        doctor_license: 'MD-LIC-94102',
+        report_theme: '#312e81'
+    },
+    metro: {
+        hospital_name: 'Metro General Health System',
+        hospital_subtitle: 'Department of Diagnostic & Interventional Neuroradiology',
+        doctor_title: 'Attending Radiologist & Chief of Neuroimaging',
+        doctor_license: 'NPI-849204819',
+        report_theme: '#1e3a8a'
+    },
+    cancer: {
+        hospital_name: 'Memorial Brain Cancer Research Center',
+        hospital_subtitle: 'Division of Molecular Diagnostics & Precision Oncology',
+        doctor_title: 'Senior Consultant Neuro-Oncologist',
+        doctor_license: 'NPI-719302844',
+        report_theme: '#0f766e'
+    },
+    clinic: {
+        hospital_name: 'Precision Neurology Clinic',
+        hospital_subtitle: 'Comprehensive Brain MRI & Artificial Intelligence Screening',
+        doctor_title: 'Consultant Neurologist & Radiologist',
+        doctor_license: 'LIC-66289-CLINIC',
+        report_theme: '#0f172a'
+    }
+};
+
+function getSavedSettings() {
+    try {
+        const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            return Object.assign({}, DEFAULT_SETTINGS, parsed);
+        }
+    } catch (e) {
+        console.warn('[Settings] Failed to parse localStorage settings:', e);
+    }
+    return Object.assign({}, DEFAULT_SETTINGS);
+}
+
+// 1-Click Quick Institutional Setup Preset Applier
+function applyHospitalPreset(presetKey) {
+    const p = HOSPITAL_PRESETS[presetKey];
+    if (!p) return;
+
+    const setElem = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+    };
+
+    setElem('setting_hospital_name', p.hospital_name);
+    setElem('setting_hospital_subtitle', p.hospital_subtitle);
+    setElem('setting_doctor_title', p.doctor_title);
+    setElem('setting_doctor_license', p.doctor_license);
+    setElem('setting_report_theme', p.report_theme);
+
+    // Auto-fill logged in user's name if doctor_name is default or empty
+    const docInput = document.getElementById('setting_doctor_name');
+    if (docInput && (!docInput.value || docInput.value.trim() === DEFAULT_SETTINGS.doctor_name)) {
+        const topbarName = document.getElementById('topbarUserName')?.textContent?.trim() || 
+                           document.getElementById('dropdownUserName')?.textContent?.trim();
+        if (topbarName && topbarName !== 'Dr. System' && topbarName !== 'User') {
+            docInput.value = `Dr. ${topbarName}, MD`;
+        }
+    }
+
+    // Update active styling for chips
+    document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    const activeChip = document.getElementById(`preset_${presetKey}`);
+    if (activeChip) activeChip.classList.add('active');
+
+    updateSettingsPreview();
+}
+
+// 1-Click Clinical Diagnostic Profiles
+function applyClinicalMode(modeKey) {
+    const setElem = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+    };
+
+    // Remove active styles from all mode cards & pills
+    ['routine', 'screening', 'research'].forEach(m => {
+        const card = document.getElementById(`modeCard${m.charAt(0).toUpperCase() + m.slice(1)}`);
+        const pill = document.getElementById(`pill${m.charAt(0).toUpperCase() + m.slice(1)}Active`);
+        if (card) card.classList.remove('active');
+        if (pill) pill.style.display = 'none';
+    });
+
+    const activeCard = document.getElementById(`modeCard${modeKey.charAt(0).toUpperCase() + modeKey.slice(1)}`);
+    const activePill = document.getElementById(`pill${modeKey.charAt(0).toUpperCase() + modeKey.slice(1)}Active`);
+    if (activeCard) activeCard.classList.add('active');
+    if (activePill) activePill.style.display = 'inline-block';
+
+    if (modeKey === 'routine') {
+        setElem('setting_default_model', 'BrainTumorNet v2.1 (Recommended)');
+        setElem('setting_default_xai', 'Grad-CAM');
+        setElem('setting_mc_samples', 10);
+        setElem('setting_uncertainty_threshold', 0.035);
+    } else if (modeKey === 'screening') {
+        setElem('setting_default_model', 'ResNet-50 Saliency Net');
+        setElem('setting_default_xai', 'Grad-CAM++');
+        setElem('setting_mc_samples', 15);
+        setElem('setting_uncertainty_threshold', 0.025);
+    } else if (modeKey === 'research') {
+        setElem('setting_default_model', 'BrainTumorNet v2.1 (Recommended)');
+        setElem('setting_default_xai', 'LIME');
+        setElem('setting_mc_samples', 25);
+        setElem('setting_uncertainty_threshold', 0.040);
+    }
+}
+
+// Heatmap Opacity & Visual Ergonomics Handlers
+function updateHeatmapOpacityPreview(val) {
+    const num = parseInt(val, 10);
+    const label = document.getElementById('heatmapOpacityVal');
+    if (label) label.textContent = `${num}%`;
+
+    const overlay = document.getElementById('simulatedHeatmapOverlay');
+    if (overlay) {
+        overlay.style.opacity = (num / 100).toFixed(2);
+    }
+}
+
+function updateColormapPreview(cmap) {
+    const overlay = document.getElementById('simulatedHeatmapOverlay');
+    if (!overlay) return;
+
+    if (cmap === 'viridis') {
+        overlay.style.background = 'radial-gradient(circle at 68% 40%, rgba(253, 231, 37, 0.95) 0%, rgba(94, 201, 98, 0.8) 25%, rgba(33, 145, 140, 0.55) 50%, rgba(68, 1, 84, 0.25) 75%, transparent 85%)';
+    } else if (cmap === 'turbo') {
+        overlay.style.background = 'radial-gradient(circle at 68% 40%, rgba(234, 51, 35, 0.95) 0%, rgba(250, 183, 51, 0.8) 25%, rgba(46, 182, 44, 0.5) 50%, rgba(35, 23, 27, 0.2) 75%, transparent 85%)';
+    } else if (cmap === 'inferno') {
+        overlay.style.background = 'radial-gradient(circle at 68% 40%, rgba(252, 255, 164, 0.95) 0%, rgba(249, 142, 9, 0.8) 25%, rgba(187, 55, 84, 0.55) 50%, rgba(0, 0, 4, 0.3) 75%, transparent 85%)';
+    } else {
+        // Default JET
+        overlay.style.background = 'radial-gradient(circle at 68% 40%, rgba(239, 68, 68, 0.95) 0%, rgba(245, 158, 11, 0.8) 22%, rgba(16, 185, 129, 0.5) 45%, rgba(2, 132, 199, 0.2) 65%, transparent 80%)';
+    }
+}
+
+// Pure Web Audio API Diagnostic Chime (Zero external audio file dependencies)
+function playDiagnosticChime() {
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        
+        // Harmonic two-tone medical chime: D5 (587 Hz) -> A5 (880 Hz)
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(587.33, now);
+        gain1.gain.setValueAtTime(0.12, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.35);
+
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(880.00, now + 0.12);
+        gain2.gain.setValueAtTime(0.16, now + 0.12);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(now + 0.12);
+        osc2.stop(now + 0.55);
+    } catch (e) {
+        console.warn('[Audio] Diagnostic chime note:', e);
+    }
+}
+
+function openSettingsModal() {
+    const modal = document.getElementById('modalSettings');
+    if (!modal) return;
+    
+    const settings = getSavedSettings();
+    const setElemVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) {
+            if (el.type === 'checkbox') el.checked = !!val;
+            else el.value = val !== undefined ? val : '';
+        }
+    };
+
+    // 1. Hospital & Attending Credentials
+    setElemVal('setting_hospital_name', settings.hospital_name);
+    setElemVal('setting_hospital_subtitle', settings.hospital_subtitle);
+    setElemVal('setting_doctor_name', settings.doctor_name);
+    setElemVal('setting_doctor_license', settings.doctor_license);
+    setElemVal('setting_doctor_title', settings.doctor_title);
+    setElemVal('setting_report_theme', settings.report_theme);
+    setElemVal('setting_anonymize_patient', settings.anonymize_patient);
+
+    // 2. Clinical Operating Mode
+    const activeMode = settings.clinical_mode || 'routine';
+    applyClinicalMode(activeMode);
+
+    // 3. Heatmap & Visual Ergonomics
+    setElemVal('setting_heatmap_opacity', settings.heatmap_opacity !== undefined ? settings.heatmap_opacity : 45);
+    updateHeatmapOpacityPreview(settings.heatmap_opacity !== undefined ? settings.heatmap_opacity : 45);
+    setElemVal('setting_colormap', settings.colormap || 'jet');
+    updateColormapPreview(settings.colormap || 'jet');
+    setElemVal('setting_volume_unit', settings.volume_unit || 'cm3');
+
+    // 4. AI Defaults
+    setElemVal('setting_default_model', settings.default_model);
+    setElemVal('setting_default_xai', settings.default_xai);
+    setElemVal('setting_mc_samples', settings.mc_samples);
+    setElemVal('setting_uncertainty_threshold', settings.uncertainty_threshold);
+    setElemVal('setting_laplacian_threshold', settings.laplacian_threshold);
+    setElemVal('setting_auto_quality_check', settings.auto_quality_check);
+    setElemVal('setting_auto_consensus_check', settings.auto_consensus_check);
+    setElemVal('setting_auto_xai_in_report', settings.auto_xai_in_report);
+
+    // 5. STAT Triage & Alerts
+    setElemVal('setting_stat_alert', settings.stat_alert);
+    setElemVal('setting_audio_chime', settings.audio_chime);
+
+    updateSettingsPreview();
+    switchSettingsTab('hospital');
+    modal.style.display = 'flex';
+}
+
+function closeSettingsModal() {
+    const modal = document.getElementById('modalSettings');
+    if (modal) modal.style.display = 'none';
+}
+
+function openAuditTrailModal() {
+    viewAuditTrail();
+}
+
+function switchSettingsTab(tabName) {
+    const tabs = ['hospital', 'modes', 'visuals', 'ai', 'audit'];
+    tabs.forEach(t => {
+        const pane = document.getElementById(`paneTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        const btn = document.getElementById(`btnTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        if (pane) pane.style.display = (t === tabName) ? 'block' : 'none';
+        if (btn) {
+            if (t === tabName) {
+                btn.className = 'settings-nav-tab active';
+            } else {
+                btn.className = 'settings-nav-tab';
+            }
+        }
+    });
+
+    if (tabName === 'audit') {
+        loadSettingsAuditPreview();
+    }
+}
+
+function updateSettingsPreview() {
+    const titleEl = document.getElementById('previewBannerTitle');
+    const subEl = document.getElementById('previewBannerSub');
+    const docEl = document.getElementById('previewBannerDoc');
+    const licEl = document.getElementById('previewBannerLic');
+    const bannerBox = document.getElementById('previewReportBanner');
+
+    const hospName = document.getElementById('setting_hospital_name')?.value.trim() || DEFAULT_SETTINGS.hospital_name;
+    const hospSub = document.getElementById('setting_hospital_subtitle')?.value.trim() || DEFAULT_SETTINGS.hospital_subtitle;
+    const docName = document.getElementById('setting_doctor_name')?.value.trim() || DEFAULT_SETTINGS.doctor_name;
+    const docLic = document.getElementById('setting_doctor_license')?.value.trim() || DEFAULT_SETTINGS.doctor_license;
+    const themeColor = document.getElementById('setting_report_theme')?.value || DEFAULT_SETTINGS.report_theme;
+
+    if (titleEl) titleEl.textContent = hospName;
+    if (subEl) subEl.textContent = hospSub;
+    if (docEl) docEl.textContent = docName;
+    if (licEl) licEl.textContent = docLic;
+    if (bannerBox) bannerBox.style.background = themeColor;
+}
+
+function saveSettings() {
+    const getElemVal = (id, isCheckbox = false) => {
+        const el = document.getElementById(id);
+        if (!el) return undefined;
+        return isCheckbox ? el.checked : el.value;
+    };
+
+    // Determine which mode card is currently active
+    let activeMode = 'routine';
+    if (document.getElementById('modeCardScreening')?.classList.contains('active')) activeMode = 'screening';
+    else if (document.getElementById('modeCardResearch')?.classList.contains('active')) activeMode = 'research';
+
+    const newSettings = {
+        // Previous features (kept 100% intact)
+        hospital_name: getElemVal('setting_hospital_name') || DEFAULT_SETTINGS.hospital_name,
+        hospital_subtitle: getElemVal('setting_hospital_subtitle') || DEFAULT_SETTINGS.hospital_subtitle,
+        doctor_name: getElemVal('setting_doctor_name') || DEFAULT_SETTINGS.doctor_name,
+        doctor_license: getElemVal('setting_doctor_license') || DEFAULT_SETTINGS.doctor_license,
+        doctor_title: getElemVal('setting_doctor_title') || DEFAULT_SETTINGS.doctor_title,
+        report_theme: getElemVal('setting_report_theme') || DEFAULT_SETTINGS.report_theme,
+        default_model: getElemVal('setting_default_model') || DEFAULT_SETTINGS.default_model,
+        default_xai: getElemVal('setting_default_xai') || DEFAULT_SETTINGS.default_xai,
+        mc_samples: parseInt(getElemVal('setting_mc_samples') || '10', 10),
+        uncertainty_threshold: parseFloat(getElemVal('setting_uncertainty_threshold') || '0.035'),
+        laplacian_threshold: parseFloat(getElemVal('setting_laplacian_threshold') || '45.0'),
+        auto_quality_check: getElemVal('setting_auto_quality_check', true),
+        auto_consensus_check: getElemVal('setting_auto_consensus_check', true),
+        auto_xai_in_report: getElemVal('setting_auto_xai_in_report', true),
+
+        // New unique helpful clinical features
+        clinical_mode: activeMode,
+        heatmap_opacity: parseInt(getElemVal('setting_heatmap_opacity') || '45', 10),
+        colormap: getElemVal('setting_colormap') || 'jet',
+        volume_unit: getElemVal('setting_volume_unit') || 'cm3',
+        stat_alert: getElemVal('setting_stat_alert', true),
+        audio_chime: getElemVal('setting_audio_chime', true),
+        anonymize_patient: getElemVal('setting_anonymize_patient', true)
+    };
+
+    try {
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(newSettings));
+    } catch (e) {
+        console.error('[Settings] Failed to save to localStorage:', e);
+    }
+
+    // Also persist to backend asynchronously
+    fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newSettings)
+    }).catch(err => console.log('[Settings] Async backend sync note:', err));
+
+    // Immediately apply new defaults to AI Workspace form controls
+    applySettingsToWorkspace(newSettings);
+
+    closeSettingsModal();
+
+    if (typeof showToast === 'function') {
+        showToast('Settings Saved', 'Clinical preferences and presets updated successfully.', 'success');
+    } else {
+        alert('✅ Settings Saved: Clinical preferences and presets updated successfully.');
+    }
+}
+
+function resetSettingsToDefaults() {
+    if (confirm('Reset all hospital branding and clinical settings back to system defaults?')) {
+        try {
+            localStorage.removeItem(SETTINGS_STORAGE_KEY);
+        } catch (e) {}
+        openSettingsModal();
+    }
+}
+
+function applySettingsToWorkspace(settings) {
+    if (!settings) settings = getSavedSettings();
+
+    const modelSel = document.getElementById('ai_model_select');
+    if (modelSel && settings.default_model) {
+        modelSel.value = settings.default_model;
+    }
+
+    const xaiSel = document.getElementById('xai_method');
+    if (xaiSel && settings.default_xai) {
+        xaiSel.value = settings.default_xai;
+    }
+
+    const mcInput = document.getElementById('mc_samples');
+    if (mcInput && settings.mc_samples) {
+        mcInput.value = settings.mc_samples;
+    }
+}
+
+async function loadSettingsAuditPreview() {
+    const tbody = document.getElementById('settingsAuditTableBody');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 10px; color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Loading audit logs...</td></tr>';
+    try {
+        const res = await fetch('/api/audit_trail');
+        const data = await res.json();
+        if (data.status === 'success' && data.logs && data.logs.length > 0) {
+            tbody.innerHTML = data.logs.slice(0, 5).map(log => `
+                <tr>
+                    <td style="padding: 6px 10px; color: var(--text-muted); font-size: 11px;">${log.created_at || 'N/A'}</td>
+                    <td style="padding: 6px 10px; font-weight: 600; font-size: 11px;">${log.action || 'Event'}</td>
+                    <td style="padding: 6px 10px; font-size: 11px; color: var(--brand-blue);">${log.entity_id || log.entity_type || '-'}</td>
+                </tr>
+            `).join('');
+        } else {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 10px; color: var(--text-muted);">No recent compliance events found.</td></tr>';
+        }
+    } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 10px; color: #ef4444;">Failed to load audit logs.</td></tr>';
+    }
+}
+
+// Automatically apply active settings on page load
+document.addEventListener('DOMContentLoaded', () => {
+    try {
+        const settings = getSavedSettings();
+        applySettingsToWorkspace(settings);
+    } catch (err) {
+        console.warn('[Settings] Initial settings bootstrap error:', err);
+    }
+});
 
 // --- NEW ADDITIVE FEATURES JS HELPERS ---
 

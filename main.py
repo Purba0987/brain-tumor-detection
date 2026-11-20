@@ -1,5 +1,6 @@
 import os
 import sys
+import json
 import uuid
 import hashlib
 import secrets
@@ -1241,7 +1242,24 @@ def generate_pdf():
     heatmap_image = data.get("heatmap_image", "")
     next_checkup_date = data.get("next_checkup_date", "") or data.get("pdf_next_checkup_date", "") or "Not scheduled"
     doctor_name = data.get("doctor_name", "") or (current_user.username if current_user.is_authenticated else "Dr. System")
+    doctor_license = data.get("doctor_license", "") or ""
+    doctor_title = data.get("doctor_title", "") or ""
+    hospital_name = data.get("hospital_name", "") or "TumorAI Explainable Medical Report"
+    hospital_subtitle = data.get("hospital_subtitle", "") or "Neural Network Introspection, Grad-CAM Saliency & Reliability Analysis"
+    report_theme = data.get("report_theme", "") or "#0f172a"
     patient_age = data.get("patient_age", "") or "45"
+
+    anonymize_patient = data.get("anonymize_patient") in ["true", "True", "1", True]
+    if anonymize_patient and patient_name not in ["Unknown", ""]:
+        patient_name = f"PT-{patient_id[-4:]}-REDACTED"
+
+    stat_alert = data.get("stat_alert") in ["true", "True", "1", True]
+    conf_num = 0.0
+    try:
+        conf_num = float((confidence or '0').replace('%', '').strip())
+    except Exception:
+        conf_num = 0.0
+    is_stat = ('no' not in result.lower()) and (stat_alert and conf_num >= 85.0)
 
     actor_id = current_user.id if current_user.is_authenticated else None
     patient = PatientService.get_or_create_patient(patient_code=patient_id, full_name=patient_name)
@@ -1254,14 +1272,15 @@ def generate_pdf():
     width, height = A4
 
     # Header Banner
-    c.setFillColor(colors.HexColor('#0f172a'))
+    header_color = colors.HexColor(report_theme) if (isinstance(report_theme, str) and report_theme.startswith('#') and len(report_theme) == 7) else colors.HexColor('#0f172a')
+    c.setFillColor(header_color)
     c.rect(0, height - 100, width, 100, fill=True, stroke=False)
     c.setFillColor(colors.HexColor('#38bdf8'))
-    c.setFont("Helvetica-Bold", 24)
-    c.drawString(30, height - 48, "TumorAI Explainable Medical Report")
+    c.setFont("Helvetica-Bold", 20 if len(hospital_name) > 30 else 24)
+    c.drawString(30, height - 48, hospital_name[:48])
     c.setFillColor(colors.HexColor('#94a3b8'))
-    c.setFont("Helvetica", 10.5)
-    c.drawString(30, height - 72, "Neural Network Introspection, Grad-CAM Saliency & Reliability Analysis")
+    c.setFont("Helvetica", 10)
+    c.drawString(30, height - 72, hospital_subtitle[:80])
 
     # Patient Metadata Table (Height 65)
     c.setFillColor(colors.HexColor('#f8fafc'))
@@ -1282,13 +1301,19 @@ def generate_pdf():
     c.drawString(40, height - 147, patient_name[:18])
     c.drawString(160, height - 147, patient_id)
     c.drawString(260, height - 147, patient_age)
-    c.drawString(320, height - 147, doctor_name[:15])
+    c.drawString(320, height - 147, doctor_name[:18])
     c.drawString(430, height - 147, next_checkup_date)
 
     c.setFillColor(colors.HexColor('#64748b'))
     c.setFont("Helvetica-Bold", 8)
     c.drawString(40, height - 164, f"XAI Method: {xai_method}")
-    c.drawString(260, height - 164, f"Reliability Uncertainty: {uncertainty}")
+    c.drawString(220, height - 164, f"Uncertainty: {uncertainty}")
+    if doctor_license and doctor_title:
+        c.drawString(350, height - 164, f"Lic: {doctor_license[:10]} | {doctor_title[:16]}")
+    elif doctor_license:
+        c.drawString(390, height - 164, f"License: {doctor_license[:14]}")
+    elif doctor_title:
+        c.drawString(390, height - 164, f"Title: {doctor_title[:18]}")
 
     # Diagnosis Result Box
     diagnosis_y = height - 235
@@ -1300,7 +1325,7 @@ def generate_pdf():
 
     c.setFillColor(colors.HexColor('#065f46') if 'no' in result.lower() else colors.HexColor('#991b1b'))
     c.setFont("Helvetica-Bold", 12.5)
-    c.drawString(45, diagnosis_y + 38, "NEURAL NETWORK PREDICTION RESULT")
+    c.drawString(45, diagnosis_y + 38, "NEURAL NETWORK PREDICTION RESULT" + (" — [STAT / CRITICAL TRIAGE]" if is_stat else ""))
     c.setFont("Helvetica-Bold", 11.5)
     c.drawString(45, diagnosis_y + 18, f"Classification: {result}")
     c.drawString(310, diagnosis_y + 18, f"Confidence: {confidence}")
@@ -1365,7 +1390,7 @@ def generate_pdf():
     c.setFillColor(colors.HexColor('#475569'))
     c.drawString(stamp_x + 8, stamp_y + 44, f"Patient: {patient_id}")
     c.drawString(stamp_x + 8, stamp_y + 32, f"Check: {hashlib.sha256(patient_id.encode()).hexdigest()[:8].upper()}")
-    c.drawString(stamp_x + 8, stamp_y + 18, "Scan to verify XAI")
+    c.drawString(stamp_x + 8, stamp_y + 18, f"Signed: {doctor_name[:16]}")
 
     # Embedded QR Code Image
     try:
@@ -2022,6 +2047,29 @@ def api_audit_trail():
         return jsonify({'status': 'success', 'logs': logs})
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+@app.route('/api/settings', methods=['GET', 'POST'])
+def api_settings():
+    """Retrieves or saves user clinical settings & report branding."""
+    settings_file = os.path.join(app.instance_path, 'clinical_settings.json')
+    os.makedirs(app.instance_path, exist_ok=True)
+    if request.method == 'POST':
+        try:
+            payload = request.get_json(force=True) or {}
+            with open(settings_file, 'w', encoding='utf-8') as f:
+                json.dump(payload, f, indent=2)
+            return jsonify({'status': 'success', 'settings': payload})
+        except Exception as e:
+            return jsonify({'status': 'error', 'message': str(e)}), 400
+    else:
+        if os.path.exists(settings_file):
+            try:
+                with open(settings_file, 'r', encoding='utf-8') as f:
+                    return jsonify({'status': 'success', 'settings': json.load(f)})
+            except Exception:
+                pass
+        return jsonify({'status': 'success', 'settings': {}})
 
 
 if __name__ == '__main__':
