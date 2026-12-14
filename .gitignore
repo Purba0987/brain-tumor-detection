@@ -46,3 +46,23 @@ Thumbs.db
 
 # Deployment / Temporary Logs
 *.log
+
+# Word & Document Files
+*.docx
+*.doc
+*.rtf
+
+# Stray Text Files (keep required deployment manifests)
+*.txt
+!requirements.txt
+!server/requirements.txt
+!runtime.txt
+
+# Raw & External MRI Datasets (exceeds GitHub size limits)
+original_dataset/
+external_datasets/
+dataset_sample/
+
+# Cached Numpy Prediction Arrays
+models/*.npz
+server/models/*.npz

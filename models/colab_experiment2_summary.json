@@ -1,0 +1,49 @@
+{
+  "classes": [
+    "glioma",
+    "meningioma",
+    "pituitary",
+    "notumor"
+  ],
+  "train_count": 4760,
+  "val_count": 840,
+  "test_count": 1600,
+  "models": {
+    "vgg16": {
+      "train_seconds": 721.32,
+      "val_accuracy": 0.981,
+      "test_accuracy": 0.9463,
+      "test_precision": 0.9489,
+      "test_recall": 0.9463,
+      "test_f1": 0.945,
+      "params": 15763908
+    },
+    "resnet50": {
+      "train_seconds": 607.25,
+      "val_accuracy": 0.975,
+      "test_accuracy": 0.9337,
+      "test_precision": 0.9392,
+      "test_recall": 0.9337,
+      "test_f1": 0.9318,
+      "params": 23850500
+    },
+    "efficientnetb0": {
+      "train_seconds": 438.64,
+      "val_accuracy": 0.9833,
+      "test_accuracy": 0.9463,
+      "test_precision": 0.9499,
+      "test_recall": 0.9463,
+      "test_f1": 0.9449,
+      "params": 4214055
+    }
+  },
+  "ensemble_fixed_050_025_025_test_acc": 0.95,
+  "ensemble_optimized_weights": {
+    "vgg16": 0.5,
+    "resnet50": 0.3,
+    "efficientnetb0": 0.2
+  },
+  "ensemble_optimized_val_acc": 0.9869,
+  "ensemble_optimized_test_acc": 0.95,
+  "ensemble_optimized_test_f1": 0.9489
+}
